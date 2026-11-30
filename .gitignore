@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+server/data/
+server/public/uploads/*
+!server/public/uploads/.gitkeep
+data/
+.env.production
+web/next-env.d.ts
+*.tsbuildinfo
+web/AGENTS.md

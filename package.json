@@ -1,0 +1,10 @@
+{
+  "name": "visit-alliance",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix server && npm ci --prefix web && npm run build --prefix web",
+    "seed:people": "npm run seed:people --prefix server",
+    "smoke": "npm run smoke --prefix server --",
+    "test": "npm test --prefix server"
+  }
+}
