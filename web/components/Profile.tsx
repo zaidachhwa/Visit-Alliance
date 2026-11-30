@@ -96,6 +96,9 @@ export function Profile({ person: p, preview = false }: { person: Person; previe
           </section>
         )}
 
+        <List title="Who I'd like to meet" items={p.asks} />
+        <List title="Who I can introduce you to" items={p.gives} />
+
         {socials.length > 0 && (
           <ul className="socials">
             {socials.map(([k, v]) => (
@@ -106,6 +109,19 @@ export function Profile({ person: p, preview = false }: { person: Person; previe
       </main>
       <footer className="foot">Alliance Group of Companies</footer>
     </div>
+  );
+}
+
+/** Asks / Gives, stored one per line. Renders nothing when empty. */
+function List({ title, items }: { title: string; items?: string | null }) {
+  // Strips leading bullets or numbering people paste in ("- ", "1.", "2)", "●").
+  const lines = (items || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•●]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+  if (!lines.length) return null;
+  return (
+    <section className="about">
+      <h2>{title}</h2>
+      <ul className="list">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+    </section>
   );
 }
 

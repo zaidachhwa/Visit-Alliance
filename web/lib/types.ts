@@ -16,6 +16,8 @@ export type Person = {
   address?: string | null;
   socials: Socials;
   about?: string | null;
+  asks?: string | null;   // one per line
+  gives?: string | null;  // one per line
   photo?: string | null;
   logo?: string | null;
   status?: 'active' | 'inactive';

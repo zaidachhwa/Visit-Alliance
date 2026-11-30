@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS people (
   address TEXT,
   socials TEXT NOT NULL DEFAULT '{}',
   about TEXT,
+  asks TEXT,
+  gives TEXT,
   photo TEXT,
   logo TEXT,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
@@ -75,9 +77,13 @@ CREATE TABLE IF NOT EXISTS event_people (
 );
 `);
 
+// Databases created before asks/gives existed get the columns added once.
+const cols = new Set(db.prepare("SELECT name FROM pragma_table_info('people')").all().map((r: any) => r.name));
+for (const c of ['asks', 'gives']) if (!cols.has(c)) db.exec(`ALTER TABLE people ADD COLUMN ${c} TEXT`);
+
 export const PERSON_FIELDS = [
   'name', 'display_name', 'group_name', 'chapter', 'business_name', 'category', 'phone',
-  'whatsapp', 'email', 'website', 'address', 'about', 'photo', 'logo', 'status',
+  'whatsapp', 'email', 'website', 'address', 'about', 'asks', 'gives', 'photo', 'logo', 'status',
 ] as const;
 
 export const SOCIALS = ['linkedin', 'instagram', 'facebook', 'x', 'youtube'] as const;

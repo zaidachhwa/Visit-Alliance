@@ -9,3 +9,4 @@ data/
 web/next-env.d.ts
 *.tsbuildinfo
 web/AGENTS.md
+/data.txt

@@ -370,7 +370,7 @@ app.delete('/api/admin/events/:id', requireAdmin, (req, res) => {
 app.get('/api/admin/events/:id/export.csv', requireAdmin, (req, res) => {
   const e = q('SELECT * FROM events WHERE id = ?').get(Number(req.params.id)) as Row | undefined;
   if (!e) throw new HttpError(404, 'Event not found.');
-  const cols = ['slug', 'name', 'display_name', 'group_name', 'chapter', 'business_name', 'category', 'phone', 'whatsapp', 'email', 'website', 'address', 'status'];
+  const cols = ['slug', 'name', 'display_name', 'group_name', 'chapter', 'business_name', 'category', 'phone', 'whatsapp', 'email', 'website', 'address', 'asks', 'gives', 'status'];
   const rows = q(`SELECT p.* FROM people p JOIN event_people ep ON ep.person_id = p.id WHERE ep.event_id = ? ORDER BY p.name COLLATE NOCASE`).all(e.id) as Row[];
   const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = [[...cols, 'profile_url'], ...rows.map((r) => [...cols.map((c) => r[c]), profileUrl(r.slug)])].map((r) => r.map(cell).join(',')).join('\r\n');
@@ -379,7 +379,7 @@ app.get('/api/admin/events/:id/export.csv', requireAdmin, (req, res) => {
 
 // ---------- public ----------
 
-const PUBLIC_COLS = ['slug', 'name', 'display_name', 'group_name', 'chapter', 'business_name', 'category', 'phone', 'whatsapp', 'email', 'website', 'address', 'socials', 'about', 'photo', 'logo'];
+const PUBLIC_COLS = ['slug', 'name', 'display_name', 'group_name', 'chapter', 'business_name', 'category', 'phone', 'whatsapp', 'email', 'website', 'address', 'socials', 'about', 'asks', 'gives', 'photo', 'logo'];
 
 function findPublic(slug: string) {
   const p = q(`SELECT ${PUBLIC_COLS.join(',')}, status FROM people WHERE slug = ?`).get(slug) as Row | undefined;

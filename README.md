@@ -57,7 +57,7 @@ The Super Admin is created the first time the API starts. Changing these two var
 
    Add an `AAAA` record too if the VPS has IPv6. Use a CNAME only if you'd rather point at a hostname that already resolves to the VPS (for example `CNAME visit → vps1.yourhost.com`).
 
-2. **Copy the code, `.env.production` and `web/.env.production` to the VPS**, then install, build and load the 26 members:
+2. **Copy the code, `.env.production` and `web/.env.production` to the VPS**, then install, build and load everyone with a printed QR code:
 
    ```bash
    # From your computer: upload the project without node_modules, .next, .env or local data.
@@ -67,7 +67,7 @@ The Super Admin is created the first time the API starts. Changing these two var
    # On the VPS:
    cd /var/www/visit
    npm run setup
-   npm run seed:people    # loads the 26 printed QR members into the production database (run once)
+   npm run seed:people    # loads everyone with a printed QR code into the production database
    ```
 
    No rsync on Windows? Use WinSCP or `scp -r`, skipping the same folders.
@@ -89,7 +89,7 @@ The Super Admin is created the first time the API starts. Changing these two var
    sudo certbot --nginx -d visit.alliancecompanies.in
    ```
 
-5. **Check it.** This loads all 26 printed URLs, checks that `/admin` needs a login, and creates and deletes a test person to confirm their QR code works:
+5. **Check it.** This loads every printed QR URL, checks that `/admin` needs a login, and creates and deletes a test person to confirm their QR code works:
 
    ```bash
    npm run smoke -- https://visit.alliancecompanies.in
@@ -126,9 +126,13 @@ The Super Admin is created the first time the API starts. Changing these two var
 - To hide someone, set their status to **Inactive** instead of deleting them. Visitors then see a polite "profile not available" page.
 - Reserved words (`admin`, `login`, `api`, `uploads` and others, listed in `server/slug.ts`) can never be used as slugs.
 
-## The first 26 people
+## People with printed QR codes
 
-`server/people-26.ts` holds the 26 printed slugs with only the details found in `/data` and the chapters from the brief. Load them once with `npm run seed:people`. Running it again skips people who already exist. All 26 are marked "QR generated", so their slugs are locked. Fill in the missing details from the admin.
+`server/printed-people.ts` lists everyone whose QR code is already printed: the first 26, plus batch 2 (9 additional visitors). It holds only details found in the source files.
+
+Run `npm run seed:people` to load or update them. It's safe to run again: it adds anyone missing, brings profiles nobody has edited up to date, and only fills the empty fields of profiles an admin has edited. Everyone in the list is marked "QR generated", so their slugs are locked.
+
+When a new batch of QR codes is printed outside the admin, add the slugs to this file and run the command again. Add details from the admin.
 
 ## Tests
 

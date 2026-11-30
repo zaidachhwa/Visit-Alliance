@@ -2,7 +2,7 @@
 // Needs SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD to test the "new person gets a QR code" path.
 import './env.ts';
 import QRCode from 'qrcode';
-import { PEOPLE } from './people-26.ts';
+import { PEOPLE } from './printed-people.ts';
 
 const BASE = (process.argv[2] || 'http://localhost:3000').replace(/\/$/, '');
 const SITE_URL = (process.env.SITE_URL || 'https://visit.alliancecompanies.in').replace(/\/$/, '');

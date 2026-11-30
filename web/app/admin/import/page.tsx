@@ -18,6 +18,8 @@ const TARGETS = [
   ['website', 'Website', ['website', 'web', 'site']],
   ['address', 'Address', ['address', 'office address']],
   ['about', 'About', ['about', 'description', 'bio']],
+  ['asks', 'Asks (one per line)', ['asks', 'ask', 'my asks']],
+  ['gives', 'Gives (one per line)', ['gives', 'give', 'my gives']],
   ['status', 'Status', ['status']],
   ['socials.linkedin', 'LinkedIn', ['linkedin']],
   ['socials.instagram', 'Instagram', ['instagram']],

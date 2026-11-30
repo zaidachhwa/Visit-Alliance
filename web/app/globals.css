@@ -103,6 +103,9 @@ h1, h2, h3 { line-height: 1.1; margin: 0; }
 .details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .details a { text-decoration-color: var(--blue); text-underline-offset: 3px; }
 .about h2 { font-size: 17px; margin-bottom: 6px; }
+.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.list li { position: relative; padding-left: 18px; color: #3a4660; }
+.list li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 2px; background: var(--orange); }
 .about p { margin: 0; color: #3a4660; white-space: pre-line; max-width: 65ch; }
 .socials { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .socials a {

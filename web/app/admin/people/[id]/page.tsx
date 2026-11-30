@@ -132,6 +132,14 @@ export default function EditPerson() {
               {field('category', 'Category', { list: 'categories' })}
             </div>
             <label>About<textarea value={p.about || ''} onChange={set('about')} /></label>
+            <div className="grid2">
+              <label>Asks <span className="hint">Who they'd like to meet. One per line.</span>
+                <textarea value={p.asks || ''} onChange={set('asks')} placeholder={'Corporate HRs\nDoctors'} />
+              </label>
+              <label>Gives <span className="hint">Who they can introduce. One per line.</span>
+                <textarea value={p.gives || ''} onChange={set('gives')} placeholder={'Builders in Vapi\nMerchant bankers'} />
+              </label>
+            </div>
           </section>
 
           <section className="panel stack">
