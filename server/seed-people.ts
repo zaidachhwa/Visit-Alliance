@@ -2,12 +2,31 @@
 // - missing people are added, with their slug locked (QR already printed);
 // - people never edited in the admin are brought fully up to date;
 // - people an admin has edited only get their empty fields filled, so admin changes are never overwritten.
+// Photos and logos come from server/seed-assets/ and are copied into public/uploads/.
 import './env.ts';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { extname, resolve } from 'node:path';
 import { db, type Row } from './db.ts';
 import { PEOPLE } from './printed-people.ts';
 
 const FIELDS = ['name', 'display_name', 'group_name', 'chapter', 'business_name', 'category', 'phone', 'whatsapp',
-  'email', 'website', 'address', 'about', 'asks', 'gives'] as const;
+  'email', 'website', 'address', 'about', 'asks', 'gives', 'photo', 'logo'] as const;
+
+const ASSETS = resolve(import.meta.dirname, 'seed-assets');
+const UPLOADS = resolve(import.meta.dirname, 'public/uploads');
+mkdirSync(UPLOADS, { recursive: true });
+
+/** Copies a seed image into uploads under a name taken from its contents, so re-runs reuse the same file. */
+function asset(file?: string) {
+  if (!file) return null;
+  const src = resolve(ASSETS, file);
+  const ext = extname(file).toLowerCase().replace('.jpeg', '.jpg');
+  if (!['.jpg', '.png', '.webp'].includes(ext)) throw new Error(`${file}: use .jpg, .png or .webp`);
+  const name = createHash('sha256').update(readFileSync(src)).digest('hex').slice(0, 24) + ext;
+  if (!existsSync(resolve(UPLOADS, name))) copyFileSync(src, resolve(UPLOADS, name));
+  return `/uploads/${name}`;
+}
 
 const find = db.prepare('SELECT * FROM people WHERE slug = ?');
 const insert = db.prepare(
@@ -19,7 +38,8 @@ const update = db.prepare(`UPDATE people SET ${FIELDS.map((f) => `${f} = ?`).joi
 
 const counts = { added: 0, updated: 0, filled: 0, unchanged: 0 };
 db.exec('BEGIN');
-for (const p of PEOPLE) {
+for (const seed of PEOPLE) {
+  const p: Row = { ...seed, photo: asset(seed.photo), logo: asset(seed.logo) };
   const cur = find.get(p.slug) as Row | undefined;
   if (!cur) {
     insert.run(p.slug, ...FIELDS.map((f) => p[f] ?? null), JSON.stringify(p.socials ?? {}));

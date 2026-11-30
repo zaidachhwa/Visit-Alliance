@@ -6,6 +6,7 @@ type Seed = {
   slug: string; name: string; display_name?: string; group_name?: string; chapter?: string; business_name?: string; category?: string;
   phone?: string; whatsapp?: string; email?: string; website?: string; address?: string; about?: string;
   asks?: string; gives?: string;
+  photo?: string; logo?: string; // file names in server/seed-assets/
   socials?: Partial<Record<'linkedin' | 'instagram' | 'facebook' | 'x' | 'youtube', string>>;
 };
 
@@ -119,4 +120,13 @@ export const PEOPLE: Seed[] = [
     ['naushad-shaikh', 'Naushad Shaikh'],
     ['zaid-shaikh', 'Zaid Shaikh'],
   ] as const).map(([slug, name]) => ({ slug, name, group_name: 'Additional visitors' })),
+
+  {
+    // BNI Mumbai West member page (encryptedMemberId=8s4FS1FjIwz4I2wnBJyfUQ==), read 2026-11-30.
+    slug: 'nida-selia', name: 'Nida Selia', chapter: 'BNI Exponential',
+    business_name: 'Travel Mania', category: 'Air Ticketing & Visa', phone: '+91 99202 01265',
+    address: '2nd Samuel Street, Habib Building, 4th Floor, Room No. 46, Palagali, Dongri Charnull, Mumbai, Maharashtra 400009',
+    about: 'Travel Mania specializes in domestic and international air ticketing and tourist visas. Our goal is to provide hassle-free travel solutions with personalized service and competitive pricing.\n\nTop product: air ticketing and visas.',
+    photo: 'nida-selia-photo.jpg', logo: 'travel-mania-logo.jpg',
+  },
 ];
