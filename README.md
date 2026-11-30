@@ -1,19 +1,21 @@
-# NexCore Alliance member profiles
+# Alliance Group of Companies: member profiles
 
 Public profile for each person at `https://visit.alliancecompanies.in/<slug>` (what the QR codes open), and an admin at `/admin`.
 
 ```
-web/     Next.js 16: public profile pages and the admin UI (port 3000)
-server/  Express API + SQLite (node:sqlite), QR codes, vCards, uploads (port 4000, localhost only)
+web/     Next.js 16: public profile pages and the admin UI (port 3731 on the VPS, 3000 locally)
+server/  Express API + SQLite (node:sqlite), QR codes, vCards, uploads (port 5024 on the VPS, 4000 locally; localhost only)
          server/data/visit.sqlite       the database
          server/public/uploads/         uploaded photos and logos
+deploy/nginx.conf                       nginx site config
+ecosystem.config.cjs                    pm2 config for both apps
 ```
 
-The browser only ever talks to the web app. Next.js passes `/api/*` and `/uploads/*` through to the API on the same machine, so login cookies stay on one domain.
+Everything is served from one domain, so the login cookie works everywhere. nginx sends `/api/*` and `/uploads/*` to the API and everything else to the web app.
 
 ## Setup (local or VPS)
 
-Needs **Node.js 22.13 or newer** (24 recommended).
+Needs **Node.js 22.18 or newer** (24 recommended). The API runs its `.ts` files directly.
 
 ```bash
 cp .env.example .env        # then edit it, see below
@@ -36,8 +38,8 @@ All env files are git-ignored. Copy `.env.production` and `web/.env.production` 
 | Variable | What it is | Where to get it |
 |---|---|---|
 | `SITE_URL` | Public address. QR codes and vCards point here. | `https://visit.alliancecompanies.in` |
-| `API_URL` (web) | How the web app reaches the API | `http://127.0.0.1:4000` |
-| `API_PORT` | API port | `4000` |
+| `API_URL` (web) | How the web app's server reaches the API | `http://127.0.0.1:5024` on the VPS, `http://127.0.0.1:4000` locally |
+| `API_PORT` | API port | `5024` on the VPS, `4000` locally |
 | `SUPER_ADMIN_EMAIL` | First Super Admin's login | Your choice |
 | `SUPER_ADMIN_PASSWORD` | Their password, at least 10 characters | Your choice. Generate one with `openssl rand -base64 18`. |
 | `DB_PATH` | SQLite file, relative to `server/` | `data/visit.sqlite` |
@@ -70,28 +72,21 @@ The Super Admin is created the first time the API starts. Changing these two var
 
    No rsync on Windows? Use WinSCP or `scp -r`, skipping the same folders.
 
-3. **Run both apps under pm2** (keeps them running and restarts them on reboot):
+3. **Run both apps under pm2** (keeps them running and restarts them on reboot). The API runs on 5024 and the web app on 3731:
 
    ```bash
    npm i -g pm2
-   pm2 start "npm start --prefix server" --name visit-api
-   pm2 start "npm start --prefix web" --name visit-web
-   pm2 save && pm2 startup
+   pm2 start ecosystem.config.cjs
+   pm2 save && pm2 startup     # run the command pm2 startup prints
    ```
 
-4. **nginx and HTTPS.** Point nginx at the web app, then add a certificate with `sudo certbot --nginx -d visit.alliancecompanies.in`:
+4. **nginx and HTTPS.** Install `deploy/nginx.conf`, then add a certificate. certbot adds the HTTPS parts to the file for you:
 
-   ```nginx
-   server {
-     server_name visit.alliancecompanies.in;
-     client_max_body_size 8m;
-     location / {
-       proxy_pass http://127.0.0.1:3000;
-       proxy_set_header Host $host;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header X-Forwarded-Proto $scheme;
-     }
-   }
+   ```bash
+   sudo cp deploy/nginx.conf /etc/nginx/sites-available/visit.alliancecompanies.in
+   sudo ln -s /etc/nginx/sites-available/visit.alliancecompanies.in /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d visit.alliancecompanies.in
    ```
 
 5. **Check it.** This loads all 26 printed URLs, checks that `/admin` needs a login, and creates and deletes a test person to confirm their QR code works:
@@ -100,7 +95,9 @@ The Super Admin is created the first time the API starts. Changing these two var
    npm run smoke -- https://visit.alliancecompanies.in
    ```
 
-**Updating:** `git pull && npm run setup && pm2 restart visit-api visit-web`.
+**Updating:** `git pull && npm run setup && pm2 restart ecosystem.config.cjs`.
+
+**Logs:** `pm2 logs visit-api` or `pm2 logs visit-web`.
 
 **Backups:** copy `server/data/visit.sqlite` and `server/public/uploads/` regularly, for example with a nightly cron job: `sqlite3 server/data/visit.sqlite ".backup /backups/visit-$(date +%F).sqlite"`.
 
